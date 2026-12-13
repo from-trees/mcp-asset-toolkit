@@ -1,0 +1,5 @@
+import {mkdir,readFile,writeFile,cp} from "node:fs/promises";
+import {execFileSync} from "node:child_process";
+import {resolve} from "node:path";
+const specs={"mcp-binary-transfer":["packages/binary-transfer/base64.js","packages/binary-transfer/sha256.js","packages/binary-transfer/upload.js","packages/cabinitron/adapter.js"],"cabinitron-asset-authoring":["packages/asset-generation/glb.js","packages/asset-generation/png.js","packages/binary-transfer/base64.js","packages/binary-transfer/sha256.js","packages/binary-transfer/upload.js","packages/cabinitron/adapter.js"]};
+for(const [name,paths] of Object.entries(specs)){const root=resolve("dist",name),dir=resolve(root,name);await mkdir(dir,{recursive:true});await cp("skills/"+name,dir,{recursive:true});await mkdir(dir+"/references",{recursive:true});let source="";for(const path of paths){source+="\n// "+path+"\n"+(await readFile(path,"utf8")).replace(/^import .*;\s*$/gm,"").replace(/^export /gm,"");}await writeFile(dir+"/references/portable.js",source);execFileSync("zip",["-qr","skill.zip",name],{cwd:root});}
