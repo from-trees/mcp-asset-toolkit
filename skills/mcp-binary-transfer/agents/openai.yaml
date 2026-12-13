@@ -1,0 +1,3 @@
+interface:
+  display_name: MCP Binary Transfer
+  short_description: Transfer binary assets with verified integrity
