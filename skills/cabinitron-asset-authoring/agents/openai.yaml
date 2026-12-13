@@ -1,0 +1,3 @@
+interface:
+  display_name: Cabinitron Asset Authoring
+  short_description: Generate and validate Cabinitron library assets
