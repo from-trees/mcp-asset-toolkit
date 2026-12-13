@@ -1,0 +1,29 @@
+name: Release toolkit
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run package:skills
+      - run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          mkdir -p release
+          for name in mcp-binary-transfer cabinitron-asset-authoring; do
+            unzip -t "dist/$name/skill.zip"
+            node --check "dist/$name/$name/references/portable.js"
+            cp "dist/$name/skill.zip" "release/$name.zip"
+          done
+          cd release
+          sha256sum *.zip > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
