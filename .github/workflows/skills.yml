@@ -1,0 +1,33 @@
+name: Skill packages
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run package:skills
+      - run: |
+          for name in mcp-binary-transfer cabinitron-asset-authoring; do
+            unzip -t "dist/$name/skill.zip"
+            test -s "dist/$name/$name/SKILL.md"
+            test -s "dist/$name/$name/agents/openai.yaml"
+            node --check "dist/$name/$name/references/portable.js"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcp-binary-transfer
+          path: dist/mcp-binary-transfer/skill.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cabinitron-asset-authoring
+          path: dist/cabinitron-asset-authoring/skill.zip
